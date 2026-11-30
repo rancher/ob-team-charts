@@ -58,7 +58,7 @@ When changes are merged to the `main` branch, the GitHub Actions workflow (`.git
 
 1. Detects which charts were updated
 2. Reads `charts-config.yaml` to determine target branches
-3. Creates pull requests in `rancher/charts` for each target branch
+3. Creates pull requests in `rancher/charts` for each target branch up to `dev-v2.15`. `dev-v2.16` and later are skipped, because those charts are staged with cargueiro. Kept their entries under `packages` anyway, since the staging workflow reads them (need to remove this later).
 4. Updates dependencies, patches, and release metadata
 
 The automation can also be triggered manually using the workflow dispatch option if needed.
@@ -74,6 +74,15 @@ gh workflow run stage-charts.yaml --ref main -f chart=rancher-monitoring/80.9.1-
 The chart, and its `-crd` chart when there is one, is staged once for every `dev-v2.X` branch, with X of 16 or more, that its `Major.Minor` maps to under `packages`. Each Rancher version gets its own chart version, such as `111.0.0+up80.9.1-rancher.23` for 2.16. What the workflow sets in the chart for a Rancher version comes from `charts-config.yaml`:
 
 ```yaml
+packages:
+  rancher-monitoring:
+    "80.9":
+      branches:
+        - branch: "dev-v2.16"
+          package: rancher-monitoring/rancher-monitoring
+          annotations:                         # optional, added to the main chart; values must be strings
+            catalog.cattle.io/hidden: "true"   # what a Chart.yaml patch adds in a dev-v2.X branch of rancher/charts
+
 kuberlr-kubectl:
   dev-v2.16: release/v9.x  # the latest v9.Y.Z release goes into every kuberlr-kubectl image
 
