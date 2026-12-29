@@ -2,9 +2,9 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "Renovate manages GitHub Actions workflows. Chart artifacts in charts/ are published releases and cannot be automatically updated.",
   "extends": [
-    "github>rancher/renovate-config#release"
+    "github>rancher/renovate-config//default#release"
   ],
-  "baseBranches": [
+  "baseBranchPatterns": [
     "main"
   ],
   "enabled": true,
@@ -16,12 +16,24 @@
   "packageRules": [
     {
       "matchBaseBranches": ["main"],
-      "extends": ["github>rancher/renovate-config:rancher-main#main"]
+      "extends": ["github>rancher/renovate-config:rancher-main#release"]
     },
     {
       "groupName": "GitHub Workflow Actions",
       "groupSlug": "gha-deps",
       "matchManagers": ["github-actions"]
+    },
+    {
+      "description": "Patch and minor updates automerge, every major stays manual",
+      "matchBaseBranches": ["main"],
+      "extends": ["github>rancher/renovate-config:automerge#release"]
+    },
+    {
+      "description": "Github actions digest updates",
+      "matchBaseBranches": ["main"],
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["digest"],
+      "automerge": true
     }
   ]
 }
